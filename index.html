@@ -25,10 +25,10 @@
   <link rel="icon" type="image/png" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/favicon.png" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://caanchifa.github.io/ITVEC/" />
+  <meta property="og:url" content="https://itvidaencristo.github.io/portal-academico/" />
   <meta property="og:title" content="Portal Académico ITVEC — Instituto Teológico VEC" />
   <meta property="og:description" content="Consulta privada de rendimiento académico, asistencia, avance de pensum y boletines oficiales en PDF." />
-  <meta property="og:image" content="https://caanchifa.github.io/ITVEC/assets/og-itvec.jpg" />
+  <meta property="og:image" content="https://itvidaencristo.github.io/portal-academico/assets/og-itvec.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
 
   <!-- Tipografía Inter -->
@@ -87,7 +87,7 @@
   ></script>
 
   <!-- Estilos personalizados y @media print -->
-  <link rel="stylesheet" href="./css/styles.css?v=20261211193401" />
+  <link rel="stylesheet" href="./css/styles.css?v=202612121220" />
 </head>
 <body class="min-h-screen antialiased">
 
@@ -298,9 +298,19 @@
         </div>
       </div>
 
-      <p class="text-center text-[11px] text-slate-400 mt-5">
-        Instituto Teológico VEC · Sistema de Consulta Académica · Acceso Privado
-      </p>
+      <div class="text-center mt-5 space-y-1.5">
+        <p class="text-[11px] text-slate-300">
+          Instituto Teológico VEC · Sistema de Consulta Académica · Acceso Privado
+        </p>
+        <p>
+          <a
+            href="https://itvidaencristo.github.io/ITVEC/"
+            class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-200 hover:text-white underline underline-offset-2 transition"
+          >
+            ← Volver a la Web Institucional ITVEC
+          </a>
+        </p>
+      </div>
     </div>
   </main>
 
@@ -929,35 +939,37 @@
         </div>
       </section>
 
-      <!-- Barra exclusiva de Modo Administrador (oculta para estudiantes y en impresión) -->
-      <section id="admin-toolbar" class="hidden rounded-2xl bg-indigo-50/90 border border-indigo-200 shadow-sm p-4 no-print">
+      <!-- Barra exclusiva de Modo Administrador (minimalismo cromático estilo Power BI) -->
+      <section id="admin-toolbar" class="hidden rounded-2xl bg-slate-50 border border-slate-200 shadow-sm p-3.5 sm:p-4 no-print">
         <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2.5">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-itvec-navy text-white shrink-0">
-              Modo Administrador
+              Admin
             </span>
-            <span id="admin-account-label" class="text-xs font-semibold text-slate-700">Vista de auditoría académica</span>
-            <button
-              id="btn-admin-overview"
-              type="button"
-              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-itvec-indigo hover:bg-itvec-navy text-white text-xs font-semibold shadow-sm transition"
-            >
-              <span>Resumen por Curso / Materia</span>
-            </button>
-            <button
-              id="btn-admin-teachers"
-              type="button"
-              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#0D9488] hover:bg-teal-700 text-white text-xs font-semibold shadow-sm transition"
-            >
-              <span>Panel de Profesores</span>
-            </button>
-            <button
-              id="btn-admin-activity"
-              type="button"
-              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm transition"
-            >
-              <span>Actividad / Visitas</span>
-            </button>
+            <span id="admin-account-label" class="text-xs font-semibold text-slate-600">Vista de auditoría académica</span>
+            <div class="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-white border border-slate-200 shadow-xs" role="tablist" aria-label="Vistas de administración">
+              <button
+                id="btn-admin-overview"
+                type="button"
+                class="admin-nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-itvec-navy hover:bg-slate-100 transition"
+              >
+                Resumen por Curso / Materia
+              </button>
+              <button
+                id="btn-admin-teachers"
+                type="button"
+                class="admin-nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-itvec-navy hover:bg-slate-100 transition"
+              >
+                Panel de Profesores
+              </button>
+              <button
+                id="btn-admin-activity"
+                type="button"
+                class="admin-nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-itvec-navy hover:bg-slate-100 transition"
+              >
+                Actividad / Visitas
+              </button>
+            </div>
           </div>
 
           <div id="admin-student-controls" class="flex flex-wrap items-center gap-2">
@@ -1097,10 +1109,12 @@
             <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
               <p id="ov-kpi-grade-label" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Promedio del Curso</p>
               <p id="ov-kpi-avg-grade" class="text-2xl font-extrabold text-[#2563EB] mt-1">0.00</p>
+              <div id="ov-kpi-grade-delta" class="mt-1"></div>
             </div>
             <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
               <p id="ov-kpi-att-label" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Asistencia del Curso</p>
               <p id="ov-kpi-avg-att" class="text-2xl font-extrabold text-[#0D9488] mt-1">0%</p>
+              <div id="ov-kpi-att-delta" class="mt-1"></div>
             </div>
             <div class="rounded-xl bg-rose-50/70 border border-rose-200 p-4">
               <p id="ov-kpi-alerts-label" class="text-[11px] font-bold uppercase tracking-wider text-[#BE123C]">Alertas de Seguimiento</p>
@@ -1160,10 +1174,10 @@
 
         <!-- A3: Tendencia Institucional de la Cohorte (1° a 5° Semestre) -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-          <div class="mb-4">
-            <h3 class="text-sm font-bold text-itvec-navy">Tendencia Institucional de la Cohorte (1° a 5° Semestre)</h3>
-            <p class="text-xs text-slate-500">Evolución del promedio global del curso, asistencia media y retención de estudiantes activos</p>
-          </div>
+            <div class="mb-4">
+              <h3 class="text-sm font-bold text-itvec-navy">Tendencia Institucional de la Cohorte</h3>
+              <p class="text-xs text-slate-500">Evolución del promedio global del curso, asistencia media y retención · <span class="text-itvec-indigo font-semibold">Haz clic en un semestre para filtrar</span></p>
+            </div>
           <div class="chart-container">
             <canvas id="chart-admin-cohort-trend"></canvas>
           </div>
@@ -1514,39 +1528,13 @@
           </div>
         </section>
 
-        <!-- Filtros del Dashboard Docente -->
-        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 no-print">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            <div>
-              <label for="teacher-course-filter" class="block text-xs font-medium text-slate-600 mb-1">Materia / Semestre Evaluado</label>
-              <select id="teacher-course-filter" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-itvec-navy outline-none">
-                <option value="ALL">Todas mis materias evaluadas</option>
-              </select>
-            </div>
-            <div>
-              <label for="teacher-dimension-filter" class="block text-xs font-medium text-slate-600 mb-1">Dimensión de Evaluación</label>
-              <select id="teacher-dimension-filter" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-itvec-navy outline-none">
-                <option value="ALL">Todas las dimensiones</option>
-              </select>
-            </div>
-            <div class="flex items-end">
-              <button
-                id="btn-teacher-reset-filters"
-                type="button"
-                class="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
-              >
-                Restablecer filtros
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <!-- 4 Tarjetas KPI Docentes -->
+        <!-- 4 Tarjetas KPI Docentes (Foco Ejecutivo: primero arriba) -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <article class="kpi-card bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Calificación General</p>
             <p id="t-kpi-avg" class="text-3xl font-extrabold text-itvec-navy mt-2">0.00</p>
-            <p id="t-kpi-avg-sub" class="text-xs text-slate-500 mt-2">Escala 0.00 a 5.00</p>
+            <div id="t-kpi-avg-delta" class="mt-1.5"></div>
+            <p id="t-kpi-avg-sub" class="text-xs text-slate-500 mt-1.5">Escala 0.00 a 5.00</p>
           </article>
 
           <article class="kpi-card bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
@@ -1568,8 +1556,41 @@
           </article>
         </section>
 
+        <!-- Barra de Pestañas + Filtros Compactos (Docente) -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3.5 sm:p-4 space-y-3 no-print">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+            <div id="teacher-view-tabs" class="view-tabs-bar" role="tablist" aria-label="Secciones del panel docente">
+              <button type="button" role="tab" data-teacher-tab="resumen" aria-selected="true" class="view-tab-btn active">Resumen y Rúbricas</button>
+              <button type="button" role="tab" data-teacher-tab="graficos" aria-selected="false" class="view-tab-btn">Gráficos y Evolución</button>
+              <button type="button" role="tab" data-teacher-tab="detalle" aria-selected="false" class="view-tab-btn">Comentarios y Detalle</button>
+              <button type="button" role="tab" data-teacher-tab="todo" aria-selected="false" class="view-tab-btn">Ver todo</button>
+            </div>
+            <button
+              id="btn-teacher-reset-filters"
+              type="button"
+              class="self-start md:self-center px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
+            >
+              Restablecer filtros
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+            <div>
+              <label for="teacher-course-filter" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Materia / Semestre</label>
+              <select id="teacher-course-filter" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-800 focus:border-itvec-navy outline-none">
+                <option value="ALL">Todas mis materias evaluadas</option>
+              </select>
+            </div>
+            <div>
+              <label for="teacher-dimension-filter" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Dimensión de Evaluación</label>
+              <select id="teacher-dimension-filter" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-800 focus:border-itvec-navy outline-none">
+                <option value="ALL">Todas las dimensiones</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
         <!-- Guía de Rúbricas de Evaluación Docente (General, Contenido, Impartición, Recursos Didácticos) -->
-        <section id="teacher-rubrics-card" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+        <section id="teacher-rubrics-card" data-teacher-panel="resumen" class="teacher-tab-panel bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3.5">
             <div>
               <h3 class="text-sm font-bold text-itvec-navy">Guía de Rúbricas de Evaluación Docente</h3>
@@ -1583,7 +1604,7 @@
         </section>
 
         <!-- Impacto Académico Agregado del Grupo en su Materia (Privado y Anónimo) -->
-        <section id="teacher-impact-card" class="hidden bg-white rounded-2xl border border-teal-200/80 shadow-sm p-5">
+        <section id="teacher-impact-card" data-teacher-panel="resumen" class="teacher-tab-panel hidden bg-white rounded-2xl border border-teal-200/80 shadow-sm p-5">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
             <div>
               <h3 class="text-sm font-bold text-itvec-navy">Impacto Académico Agregado en tu Materia</h3>
@@ -1614,7 +1635,7 @@
         </section>
 
         <!-- Gráficos Interactivos Docentes -->
-        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 no-print">
+        <section data-teacher-panel="graficos" class="teacher-tab-panel grid grid-cols-1 lg:grid-cols-2 gap-6 no-print">
           <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col">
             <h3 class="text-sm font-bold text-slate-900">Desempeño por Dimensión vs. Referencia ITVEC</h3>
             <p class="text-xs text-slate-500 mb-4">Comparativo frente al promedio institucional anónimo de docentes</p>
@@ -1639,7 +1660,7 @@
         </section>
 
         <!-- P1 + P2: Comparativo Histórico por Rúbrica (% Mejora) + Gráfico Radar Pedagógico -->
-        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section data-teacher-panel="graficos" class="teacher-tab-panel grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- P2: Gráfico Radar (Telaraña) de las 4 Rúbricas -->
           <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col no-print">
             <h3 class="text-sm font-bold text-slate-900">Huella Pedagógica (Gráfico Radar de 4 Rúbricas)</h3>
@@ -1679,7 +1700,7 @@
         </section>
 
         <!-- Fortalezas y Oportunidades -->
-        <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <section data-teacher-panel="resumen" class="teacher-tab-panel grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-5">
             <h3 class="text-sm font-bold text-[#047857] mb-1">Principales Fortalezas (Top 3)</h3>
             <p class="text-xs text-slate-500 mb-3">Aspectos mejor valorados por tus estudiantes</p>
@@ -1693,7 +1714,7 @@
         </section>
 
         <!-- P4: Comentarios Cualitativos Anónimos de Estudiantes -->
-        <section id="teacher-comments-card" class="hidden bg-white rounded-2xl border border-indigo-200/80 shadow-sm p-5">
+        <section id="teacher-comments-card" data-teacher-panel="detalle" class="teacher-tab-panel hidden bg-white rounded-2xl border border-indigo-200/80 shadow-sm p-5">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3.5">
             <div>
               <h3 class="text-sm font-bold text-itvec-navy">Comentarios Cualitativos Anónimos de Estudiantes</h3>
@@ -1707,7 +1728,7 @@
         </section>
 
         <!-- Tabla Detallada de Evaluación Docente (con P3: Vs. ITVEC) -->
-        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <section data-teacher-panel="detalle" class="teacher-tab-panel bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
               <h3 class="text-sm font-bold text-slate-900">Detalle Completo de Evaluación Estudiantil</h3>
@@ -1790,67 +1811,7 @@
         </div>
       </section>
 
-      <!-- RF-04: Barra de Filtros Interactivos -->
-      <section id="filters-section" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 no-print">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
-            <svg class="w-4 h-4 text-itvec-navy" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-            </svg>
-            Filtros de Consulta
-          </h3>
-          <button
-            id="btn-reset-filters"
-            type="button"
-            class="text-xs font-semibold text-itvec-navy hover:text-itvec-gold transition"
-          >
-            Restablecer filtros
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div>
-            <label for="filter-semester" class="block text-xs font-medium text-slate-600 mb-1">Semestre Académico</label>
-            <select id="filter-semester" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-itvec-navy focus:ring-2 focus:ring-itvec-navy/20 outline-none">
-              <option value="ALL">Todos los semestres (1° a 6°)</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="filter-period" class="block text-xs font-medium text-slate-600 mb-1">Año / Periodo</label>
-            <select id="filter-period" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-itvec-navy focus:ring-2 focus:ring-itvec-navy/20 outline-none">
-              <option value="ALL">Todos los periodos</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="filter-status" class="block text-xs font-medium text-slate-600 mb-1">Estado de Asignatura</label>
-            <select id="filter-status" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-itvec-navy focus:ring-2 focus:ring-itvec-navy/20 outline-none">
-              <option value="ALL">Todos los estados</option>
-              <option value="APROBÓ">APROBÓ</option>
-              <option value="REPROBÓ">REPROBÓ</option>
-              <option value="NO CURSÓ">NO CURSÓ</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="filter-search" class="block text-xs font-medium text-slate-600 mb-1">Buscar asignatura</label>
-            <div class="relative">
-              <input
-                id="filter-search"
-                type="search"
-                placeholder="Ej. Epístolas, Teología..."
-                class="w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 py-2 text-sm text-slate-800 focus:border-itvec-navy focus:ring-2 focus:ring-itvec-navy/20 outline-none"
-              />
-              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- RF-03: Tarjetas de Resumen (KPIs) -->
+      <!-- RF-03: Tarjetas de Resumen (KPIs — Foco Ejecutivo primero arriba) -->
       <section id="kpi-section" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <article class="kpi-card bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
           <div class="flex items-start justify-between">
@@ -1864,8 +1825,9 @@
               </svg>
             </div>
           </div>
-          <p id="kpi-grade-sub" class="text-xs text-slate-500 mt-3">Escala 0.00 a 5.00</p>
-          <p id="kpi-grade-goal" class="text-[11px] font-semibold text-itvec-indigo mt-1.5"></p>
+          <div id="kpi-grade-delta" class="mt-1.5"></div>
+          <p id="kpi-grade-sub" class="text-xs text-slate-500 mt-1.5">Escala 0.00 a 5.00</p>
+          <p id="kpi-grade-goal" class="text-[11px] font-semibold text-itvec-indigo mt-1"></p>
         </article>
 
         <article class="kpi-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
@@ -1880,7 +1842,8 @@
               </svg>
             </div>
           </div>
-          <div class="w-full bg-slate-100 rounded-full h-1.5 mt-3 overflow-hidden">
+          <div id="kpi-attendance-delta" class="mt-1.5"></div>
+          <div class="w-full bg-slate-100 rounded-full h-1.5 mt-2.5 overflow-hidden">
             <div id="kpi-attendance-bar" class="bg-[#0D9488] h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
           </div>
         </article>
@@ -1912,12 +1875,84 @@
               </svg>
             </div>
           </div>
-          <p id="kpi-ranking-sub" class="text-xs text-slate-500 mt-3">Según semestre seleccionado</p>
+          <div id="kpi-ranking-delta" class="mt-1.5"></div>
+          <p id="kpi-ranking-sub" class="text-xs text-slate-500 mt-1.5">Según semestre seleccionado</p>
         </article>
       </section>
 
+      <!-- Pestañas de Navegación + Barra de Filtros Compacta (RF-04) -->
+      <section id="filters-section" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3.5 sm:p-4 space-y-3 no-print">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+          <div id="student-view-tabs" class="view-tabs-bar" role="tablist" aria-label="Vistas del dashboard estudiantil">
+            <button type="button" role="tab" data-student-tab="resumen" aria-selected="true" class="view-tab-btn active">Resumen y Avance</button>
+            <button type="button" role="tab" data-student-tab="graficos" aria-selected="false" class="view-tab-btn">Gráficos y Tendencias</button>
+            <button type="button" role="tab" data-student-tab="calificaciones" aria-selected="false" class="view-tab-btn">Calificaciones</button>
+            <button type="button" role="tab" data-student-tab="todo" aria-selected="false" class="view-tab-btn">Ver todo</button>
+          </div>
+          <div class="flex items-center gap-2 self-start md:self-center">
+            <span id="student-active-filters-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-itvec-indigo border border-indigo-200"></span>
+            <button
+              id="btn-toggle-filters-mobile"
+              type="button"
+              aria-expanded="true"
+              class="sm:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold"
+            >
+              Filtros ▾
+            </button>
+            <button
+              id="btn-reset-filters"
+              type="button"
+              class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
+            >
+              Restablecer filtros
+            </button>
+          </div>
+        </div>
+
+        <div id="student-filters-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2 border-t border-slate-100">
+          <div>
+            <label for="filter-semester" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Semestre</label>
+            <select id="filter-semester" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-800 focus:border-itvec-navy focus:ring-2 focus:ring-itvec-navy/20 outline-none">
+              <option value="ALL">Todos los semestres (1° a 6°)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="filter-period" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Periodo</label>
+            <select id="filter-period" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-800 focus:border-itvec-navy focus:ring-2 focus:ring-itvec-navy/20 outline-none">
+              <option value="ALL">Todos los periodos</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="filter-status" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Estado</label>
+            <select id="filter-status" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-800 focus:border-itvec-navy focus:ring-2 focus:ring-itvec-navy/20 outline-none">
+              <option value="ALL">Todos los estados</option>
+              <option value="APROBÓ">APROBÓ</option>
+              <option value="REPROBÓ">REPROBÓ</option>
+              <option value="NO CURSÓ">NO CURSÓ</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="filter-search" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Buscar asignatura</label>
+            <div class="relative">
+              <input
+                id="filter-search"
+                type="search"
+                placeholder="Ej. Epístolas, Teología..."
+                class="w-full rounded-xl border border-slate-300 bg-white pl-8 pr-3 py-1.5 text-xs sm:text-sm text-slate-800 focus:border-itvec-navy focus:ring-2 focus:ring-itvec-navy/20 outline-none"
+              />
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- B: Tarjeta de Avance del Pensum y Materias Pendientes para Grado (24 asignaturas) -->
-      <section id="pensum-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 no-print">
+      <section id="pensum-card" data-student-panel="resumen" class="student-tab-panel bg-white rounded-2xl border border-slate-200 shadow-sm p-5 no-print">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
           <div>
             <h3 class="text-sm font-bold text-itvec-navy">Avance del Pensum Académico (Meta de Grado: 24 asignaturas)</h3>
@@ -1934,12 +1969,12 @@
       </section>
 
       <!-- RF-05: Gráficos Dinámicos con Chart.js -->
-      <section id="charts-section" class="grid grid-cols-1 lg:grid-cols-2 gap-6 no-print">
+      <section id="charts-section" data-student-panel="graficos" class="student-tab-panel grid grid-cols-1 lg:grid-cols-2 gap-6 no-print">
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col">
           <div class="flex items-center justify-between mb-4">
             <div>
               <h3 class="text-sm font-bold text-slate-900">Evolución Semestral</h3>
-              <p class="text-xs text-slate-500">Promedio de notas (0–5) vs. % de asistencia por semestre</p>
+              <p class="text-xs text-slate-500">Promedio de notas (0–5) vs. % de asistencia · <span class="text-itvec-indigo font-semibold">Clic en una barra para filtrar</span></p>
             </div>
           </div>
           <div class="chart-container">
@@ -1967,7 +2002,7 @@
       </section>
 
       <!-- E2 + E3 + E4: Evolución de Ranking + Relación Asistencia/Nota + Proyección de Grado -->
-      <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 no-print">
+      <section id="student-insights-section" data-student-panel="resumen,graficos" class="student-tab-panel grid grid-cols-1 lg:grid-cols-2 gap-6 no-print">
         <!-- E2: Curva de Evolución en el Ranking -->
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col">
           <div class="mb-4">
@@ -1998,7 +2033,7 @@
       </section>
 
       <!-- RF-06: Tabla Dinámica de Calificaciones -->
-      <section id="grades-table-card" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <section id="grades-table-card" data-student-panel="calificaciones" class="student-tab-panel bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <h3 class="text-sm font-bold text-slate-900">Detalle de Calificaciones</h3>
@@ -2058,8 +2093,18 @@
       </div><!-- /#student-individual-view -->
 
       <!-- Pie de página -->
-      <footer class="text-center text-[11px] text-slate-400 pb-6 no-print">
+      <footer class="text-center text-[11px] text-slate-500 pb-6 space-y-1.5 no-print">
         <p id="footer-mode-note">Instituto Teológico VEC · Portal Académico (Datos Normalizados según SRS v1.0)</p>
+        <p>
+          <a
+            href="https://itvidaencristo.github.io/ITVEC/"
+            target="_blank"
+            rel="noopener"
+            class="font-semibold text-itvec-indigo hover:text-itvec-navy underline underline-offset-2 transition"
+          >
+            ← Ir a la Web Institucional ITVEC (Inscripciones y Pensum)
+          </a>
+        </p>
       </footer>
 
       <!-- Firmas y pie oficial exclusivo para impresión (@media print) -->
@@ -2093,6 +2138,6 @@
   <script src="./js/normalizer.js?v=20261211193401"></script>
   <script src="./js/dataService.js?v=20261211193401"></script>
   <script src="./js/pdfGenerator.js?v=20261211193401"></script>
-  <script src="./js/app.js?v=20261211193401"></script>
+  <script src="./js/app.js?v=202612121220"></script>
 </body>
 </html>

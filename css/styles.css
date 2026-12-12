@@ -44,6 +44,47 @@ body {
   box-shadow: 0 12px 26px -12px rgba(30, 58, 138, 0.16);
 }
 
+/* Pestañas internas de vista (estilo páginas Power BI) */
+.view-tabs-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 0.75rem;
+  background-color: #f1f5f9;
+  border: 1px solid var(--itvec-border);
+}
+
+.view-tab-btn {
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--itvec-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  white-space: nowrap;
+}
+
+.view-tab-btn:hover {
+  color: var(--itvec-primary);
+  background-color: rgba(255, 255, 255, 0.7);
+}
+
+.view-tab-btn.active {
+  background-color: var(--itvec-primary);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(30, 58, 138, 0.25);
+}
+
+.tab-panel-hidden {
+  display: none !important;
+}
+
 /* Cabeceras ordenables de tabla */
 th.sortable {
   cursor: pointer;
@@ -271,8 +312,13 @@ body.privacy-shield-active #dashboard-view {
   }
 
   #grades-table-card {
+    display: block !important;
     box-shadow: none !important;
     border: 1px solid #cbd5e1 !important;
+  }
+
+  .teacher-tab-panel.tab-panel-hidden:not(.no-print) {
+    display: block !important;
   }
 
   table {

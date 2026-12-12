@@ -96,6 +96,8 @@
       key: 'semestreNum',
       dir: 'asc',
     },
+    studentTab: 'resumen',
+    teacherTab: 'resumen',
     charts: {
       evolution: null,
       subjects: null,
@@ -264,7 +266,9 @@
     teacherDimensionFilter: document.getElementById('teacher-dimension-filter'),
     btnTeacherResetFilters: document.getElementById('btn-teacher-reset-filters'),
     tKpiAvg: document.getElementById('t-kpi-avg'),
+    tKpiAvgDelta: document.getElementById('t-kpi-avg-delta'),
     tKpiAvgSub: document.getElementById('t-kpi-avg-sub'),
+    teacherViewTabs: document.getElementById('teacher-view-tabs'),
     tKpiBestVal: document.getElementById('t-kpi-best-val'),
     tKpiBestSub: document.getElementById('t-kpi-best-sub'),
     tKpiLowVal: document.getElementById('t-kpi-low-val'),
@@ -310,7 +314,9 @@
     ovKpiAlertsLabel: document.getElementById('ov-kpi-alerts-label'),
     ovKpiStudents: document.getElementById('ov-kpi-students'),
     ovKpiAvgGrade: document.getElementById('ov-kpi-avg-grade'),
+    ovKpiGradeDelta: document.getElementById('ov-kpi-grade-delta'),
     ovKpiAvgAtt: document.getElementById('ov-kpi-avg-att'),
+    ovKpiAttDelta: document.getElementById('ov-kpi-att-delta'),
     ovKpiAlerts: document.getElementById('ov-kpi-alerts'),
     ovHonorTitle: document.getElementById('ov-honor-title'),
     ovAlertsTitle: document.getElementById('ov-alerts-title'),
@@ -347,14 +353,21 @@
 
     kpiGradeLabel: document.getElementById('kpi-grade-label'),
     kpiGradeValue: document.getElementById('kpi-grade-value'),
+    kpiGradeDelta: document.getElementById('kpi-grade-delta'),
     kpiGradeSub: document.getElementById('kpi-grade-sub'),
     kpiGradeGoal: document.getElementById('kpi-grade-goal'),
     kpiAttendanceValue: document.getElementById('kpi-attendance-value'),
+    kpiAttendanceDelta: document.getElementById('kpi-attendance-delta'),
     kpiAttendanceBar: document.getElementById('kpi-attendance-bar'),
     kpiSubjectsValue: document.getElementById('kpi-subjects-value'),
     kpiSubjectsSub: document.getElementById('kpi-subjects-sub'),
     kpiRankingValue: document.getElementById('kpi-ranking-value'),
+    kpiRankingDelta: document.getElementById('kpi-ranking-delta'),
     kpiRankingSub: document.getElementById('kpi-ranking-sub'),
+    studentViewTabs: document.getElementById('student-view-tabs'),
+    studentActiveFiltersBadge: document.getElementById('student-active-filters-badge'),
+    btnToggleFiltersMobile: document.getElementById('btn-toggle-filters-mobile'),
+    studentFiltersGrid: document.getElementById('student-filters-grid'),
 
     chartEvolutionCanvas: document.getElementById('chart-evolution'),
     chartSubjectsCanvas: document.getElementById('chart-subjects'),
@@ -400,6 +413,100 @@
       if (target) target.type = 'password';
       syncPasswordToggleBtn(btn, false);
     });
+  }
+
+  function renderKpiDeltaPill(container, delta, options = {}) {
+    if (!container) return;
+    if (delta === null || delta === undefined || !Number.isFinite(delta)) {
+      container.innerHTML = '';
+      return;
+    }
+    const { suffix = '', decimals = 2, context = '', invert = false, threshold = 0.01 } = options;
+    const effective = invert ? -delta : delta;
+    let cls = 'bg-slate-100 text-slate-600';
+    let arrow = '=';
+    if (effective > threshold) {
+      cls = 'bg-[#D1FAE5] text-[#047857]';
+      arrow = '▲';
+    } else if (effective < -threshold) {
+      cls = 'bg-[#FFE4E6] text-[#BE123C]';
+      arrow = '▼';
+    }
+    const absVal = Math.abs(delta).toFixed(decimals);
+    const sign = delta > threshold ? '+' : delta < -threshold ? '-' : '';
+    const text =
+      Math.abs(effective) <= threshold
+        ? `= Estable${context ? ` ${context}` : ''}`
+        : `${arrow} ${invert ? (effective > 0 ? '+' : '-') : sign}${absVal}${suffix}${context ? ` ${context}` : ''}`;
+    container.innerHTML = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold ${cls}">${escapeHtml(text)}</span>`;
+  }
+
+  function setStudentTab(tabName) {
+    const valid = new Set(['resumen', 'graficos', 'calificaciones', 'todo']);
+    state.studentTab = valid.has(tabName) ? tabName : 'resumen';
+
+    el.studentViewTabs?.querySelectorAll('[data-student-tab]').forEach((btn) => {
+      const isActive = btn.dataset.studentTab === state.studentTab;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-selected', String(isActive));
+    });
+
+    document.querySelectorAll('[data-student-panel]').forEach((panel) => {
+      const allowed = String(panel.dataset.studentPanel || '').split(',');
+      const visible = state.studentTab === 'todo' || allowed.includes(state.studentTab);
+      panel.classList.toggle('tab-panel-hidden', !visible);
+    });
+
+    if (state.studentTab === 'graficos' || state.studentTab === 'todo' || state.studentTab === 'resumen') {
+      requestAnimationFrame(() => {
+        state.charts.evolution?.resize();
+        state.charts.subjects?.resize();
+        state.charts.studentRanking?.resize();
+      });
+    }
+  }
+
+  function setTeacherTab(tabName) {
+    const valid = new Set(['resumen', 'graficos', 'detalle', 'todo']);
+    state.teacherTab = valid.has(tabName) ? tabName : 'resumen';
+
+    el.teacherViewTabs?.querySelectorAll('[data-teacher-tab]').forEach((btn) => {
+      const isActive = btn.dataset.teacherTab === state.teacherTab;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-selected', String(isActive));
+    });
+
+    document.querySelectorAll('[data-teacher-panel]').forEach((panel) => {
+      const allowed = String(panel.dataset.teacherPanel || '').split(',');
+      const visible = state.teacherTab === 'todo' || allowed.includes(state.teacherTab);
+      panel.classList.toggle('tab-panel-hidden', !visible);
+    });
+
+    if (state.teacherTab === 'graficos' || state.teacherTab === 'todo') {
+      requestAnimationFrame(() => {
+        state.charts.teacherDimensions?.resize();
+        state.charts.teacherQuestions?.resize();
+        state.charts.teacherRadar?.resize();
+      });
+    }
+  }
+
+  function syncAdminNavTabStyles() {
+    const activeCls =
+      'admin-nav-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-itvec-navy text-white shadow-sm transition';
+    const inactiveCls =
+      'admin-nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-itvec-navy hover:bg-slate-100 transition';
+
+    if (el.btnAdminOverview) {
+      el.btnAdminOverview.className = state.adminOverviewActive ? activeCls : inactiveCls;
+    }
+    if (el.btnAdminTeachers) {
+      const active = state.adminTeachersActive || state.adminTeacherDetailActive;
+      el.btnAdminTeachers.className = active ? activeCls : inactiveCls;
+    }
+    if (el.btnAdminActivity) {
+      el.btnAdminActivity.className = state.adminActivityActive ? activeCls : inactiveCls;
+    }
   }
 
   function persistLastActivity(ts) {
@@ -1648,6 +1755,22 @@
       applyFiltersAndRender();
     });
 
+    // Pestañas internas de vista (estilo páginas Power BI)
+    el.studentViewTabs?.querySelectorAll('[data-student-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => setStudentTab(btn.dataset.studentTab));
+    });
+
+    el.teacherViewTabs?.querySelectorAll('[data-teacher-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => setTeacherTab(btn.dataset.teacherTab));
+    });
+
+    el.btnToggleFiltersMobile?.addEventListener('click', () => {
+      if (!el.studentFiltersGrid) return;
+      const isHidden = el.studentFiltersGrid.classList.toggle('hidden');
+      el.btnToggleFiltersMobile.setAttribute('aria-expanded', String(!isHidden));
+      el.btnToggleFiltersMobile.textContent = isHidden ? 'Filtros ▸' : 'Filtros ▾';
+    });
+
     el.btnResetFilters.addEventListener('click', () => {
       state.filters = { semester: 'ALL', period: 'ALL', status: 'ALL', search: '' };
       el.filterSemester.value = 'ALL';
@@ -1889,6 +2012,26 @@
       state.adminStudentSemester = 'ALL';
     }
     el.adminStudentSemester.value = String(state.adminStudentSemester);
+
+    // Sincronizar también el selector de semestres del Resumen del Curso (preparado para 6° Semestre 2027+)
+    if (el.adminOverviewSemester && ordered.length > 0) {
+      const prevOvVal = el.adminOverviewSemester.value;
+      const minSem = ordered[ordered.length - 1].num;
+      const maxSem = ordered[0].num;
+      el.adminOverviewSemester.innerHTML =
+        ordered
+          .map(
+            (s) =>
+              `<option value="${s.num}">${escapeHtml(s.label)}${s.periodo ? ` (${escapeHtml(s.periodo)})` : ''}</option>`
+          )
+          .join('') +
+        `<option value="ALL">Todos los semestres (${minSem}° a ${maxSem}°)</option>`;
+      if (validValues.has(prevOvVal)) {
+        el.adminOverviewSemester.value = prevOvVal;
+      } else {
+        el.adminOverviewSemester.value = String(ordered[0].num);
+      }
+    }
   }
 
   function getFilteredAdminStudents() {
@@ -2180,6 +2323,7 @@
   async function syncAdminViewMode() {
     if (!state.isAdmin) return;
 
+    syncAdminNavTabStyles();
     const inTeacherScope = state.adminTeachersActive || state.adminTeacherDetailActive;
     const hideSelectors = state.adminActivityActive;
     el.adminStudentControls?.classList.toggle('hidden', inTeacherScope || hideSelectors);
@@ -2992,6 +3136,7 @@
       }
     }
     renderTeacherView();
+    setTeacherTab(state.teacherTab || 'resumen');
     loadPrintSignatures();
     showDashboardOnly();
     enablePrivacyGuard();
@@ -3117,6 +3262,36 @@
       renderTeacherRankingBox(courseFilter);
     }
     if (el.tKpiAvg) el.tKpiAvg.textContent = avg !== null ? avg.toFixed(2) : '—';
+    if (el.tKpiAvgDelta) {
+      const semBuckets = new Map();
+      for (const e of state.teacherEvaluations || []) {
+        if (!semBuckets.has(e.semestreNum)) semBuckets.set(e.semestreNum, []);
+        semBuckets.get(e.semestreNum).push(e.promedio);
+      }
+      const orderedSems = [...semBuckets.entries()]
+        .map(([num, vals]) => ({ num, avg: vals.reduce((a, b) => a + b, 0) / vals.length }))
+        .sort((a, b) => a.num - b.num);
+      let currSemObj = orderedSems[orderedSems.length - 1];
+      let prevSemObj = orderedSems.length >= 2 ? orderedSems[orderedSems.length - 2] : null;
+      if (courseFilter !== 'ALL') {
+        const targetSem = Number(String(courseFilter).split('||')[0]);
+        const idx = orderedSems.findIndex((s) => s.num === targetSem);
+        if (idx > 0) {
+          currSemObj = orderedSems[idx];
+          prevSemObj = orderedSems[idx - 1];
+        } else {
+          prevSemObj = null;
+        }
+      }
+      if (currSemObj && prevSemObj) {
+        renderKpiDeltaPill(el.tKpiAvgDelta, currSemObj.avg - prevSemObj.avg, {
+          decimals: 2,
+          context: `vs. ${prevSemObj.num}° Sem`,
+        });
+      } else {
+        el.tKpiAvgDelta.innerHTML = '';
+      }
+    }
     if (el.tKpiAvgSub) {
       el.tKpiAvgSub.textContent =
         benchGlobal !== null && avg !== null
@@ -3915,6 +4090,8 @@
       el.ovKpiAvgGrade.textContent = avgGrade !== null ? avgGrade.toFixed(2) : '—';
       el.ovKpiAvgAtt.textContent = avgAtt !== null ? `${avgAtt.toFixed(1)}%` : '—';
       el.ovKpiAlerts.textContent = String(alerts.length);
+      if (el.ovKpiGradeDelta) el.ovKpiGradeDelta.innerHTML = '';
+      if (el.ovKpiAttDelta) el.ovKpiAttDelta.innerHTML = '';
 
       if (el.ovHonorTitle) el.ovHonorTitle.textContent = 'Mejores Calificaciones en la Materia (Top 5)';
       if (el.ovAlertsTitle) el.ovAlertsTitle.textContent = 'Alertas en la Materia';
@@ -4048,6 +4225,33 @@
     el.ovKpiAvgAtt.textContent = avgCourseAtt !== null ? `${avgCourseAtt.toFixed(1)}%` : '—';
     el.ovKpiAlerts.textContent = String(alerts.length);
 
+    if (semVal !== 'ALL' && Number(semVal) > 1) {
+      const prevSemNum = Number(semVal) - 1;
+      const prevSummaries = buildCohortSummaries(String(prevSemNum));
+      const prevGrade =
+        prevSummaries.length > 0
+          ? prevSummaries.reduce((s, r) => s + r.avgGrade, 0) / prevSummaries.length
+          : null;
+      const prevAttRows = prevSummaries.filter((r) => r.avgAtt !== null);
+      const prevAtt =
+        prevAttRows.length > 0
+          ? prevAttRows.reduce((s, r) => s + r.avgAtt, 0) / prevAttRows.length
+          : null;
+      renderKpiDeltaPill(
+        el.ovKpiGradeDelta,
+        avgCourseGrade !== null && prevGrade !== null ? avgCourseGrade - prevGrade : null,
+        { decimals: 2, context: `vs. ${prevSemNum}° Sem` }
+      );
+      renderKpiDeltaPill(
+        el.ovKpiAttDelta,
+        avgCourseAtt !== null && prevAtt !== null ? avgCourseAtt - prevAtt : null,
+        { decimals: 1, suffix: '%', context: `vs. ${prevSemNum}° Sem`, threshold: 0.2 }
+      );
+    } else {
+      if (el.ovKpiGradeDelta) el.ovKpiGradeDelta.innerHTML = '';
+      if (el.ovKpiAttDelta) el.ovKpiAttDelta.innerHTML = '';
+    }
+
     // Top 5 Cuadro de Honor
     const top5 = summaries.slice(0, 5);
     el.ovHonorList.innerHTML =
@@ -4132,7 +4336,6 @@
     const grades = state.adminAllGrades || [];
     const bySem = new Map();
     for (const r of grades) {
-      if (r.semestreNum > 5) continue;
       if (!(r.curso === 'SI' || typeof r.calificacion === 'number') || typeof r.calificacion !== 'number') continue;
       if (!bySem.has(r.semestreNum)) {
         bySem.set(r.semestreNum, {
@@ -4204,6 +4407,29 @@
         responsive: true,
         maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
+        onHover(event, elements) {
+          const canvas = event?.native?.target;
+          if (canvas) canvas.style.cursor = elements?.length ? 'pointer' : 'default';
+        },
+        onClick(_event, elements) {
+          if (!elements?.length) return;
+          const clickedSem = ordered[elements[0].index];
+          if (!clickedSem) return;
+          const semStr = String(clickedSem.semNum);
+          state.adminStudentSemester = semStr;
+          if (el.adminOverviewSemester) el.adminOverviewSemester.value = semStr;
+          if (el.adminOverviewSubject) el.adminOverviewSubject.value = 'ALL';
+          if (
+            el.adminStudentSemester &&
+            [...el.adminStudentSemester.options].some((o) => o.value === semStr)
+          ) {
+            el.adminStudentSemester.value = semStr;
+          }
+          renderAdminToolbar();
+          populateAdminOverviewSubjects(false);
+          renderAdminOverview();
+          showToast(`Resumen filtrado al ${clickedSem.semNum}° Semestre (${clickedSem.periodo}).`, 'info');
+        },
         plugins: {
           legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
         },
@@ -4233,7 +4459,7 @@
   function renderAdminSubjectsXray() {
     if (!el.ovSubjectsXrayTbody) return;
     const grades = (state.adminAllGrades || []).filter(
-      (r) => r.semestreNum <= 5 && (r.curso === 'SI' || typeof r.calificacion === 'number') && typeof r.calificacion === 'number'
+      (r) => (r.curso === 'SI' || typeof r.calificacion === 'number') && typeof r.calificacion === 'number'
     );
     const map = new Map();
     for (const r of grades) {
@@ -4552,6 +4778,7 @@
     renderPensumProgress();
     updateSortIndicators();
     applyFiltersAndRender();
+    setStudentTab(state.studentTab || 'resumen');
     ensureCohortAveragesLoaded();
     if (state.isAdmin && !state.adminAllGrades) {
       ensureAdminAllGradesLoaded().catch(() => {});
@@ -4765,6 +4992,20 @@
       return true;
     });
 
+    const activeCount =
+      (semester !== 'ALL' ? 1 : 0) +
+      (period !== 'ALL' ? 1 : 0) +
+      (status !== 'ALL' ? 1 : 0) +
+      (query ? 1 : 0);
+    if (el.studentActiveFiltersBadge) {
+      if (activeCount > 0) {
+        el.studentActiveFiltersBadge.textContent = `${activeCount} filtro${activeCount > 1 ? 's' : ''} activo${activeCount > 1 ? 's' : ''}`;
+        el.studentActiveFiltersBadge.classList.remove('hidden');
+      } else {
+        el.studentActiveFiltersBadge.classList.add('hidden');
+      }
+    }
+
     renderKpis();
     renderEvolutionChart();
     renderSubjectsChart();
@@ -4855,6 +5096,64 @@
 
     el.kpiRankingValue.textContent = kpis.ranking !== null ? `#${kpis.ranking}` : 'N/A';
     el.kpiRankingSub.textContent = kpis.rankingContext;
+
+    // Contexto temporal (delta vs. semestre anterior — principio Power BI / Coupler.io)
+    const semStatsMap = new Map();
+    for (const r of state.allRecords) {
+      if (!semStatsMap.has(r.semestreNum)) {
+        semStatsMap.set(r.semestreNum, { num: r.semestreNum, grades: [], atts: [], rank: null });
+      }
+      const b = semStatsMap.get(r.semestreNum);
+      if (typeof r.calificacion === 'number') b.grades.push(r.calificacion);
+      if (typeof r.asistencia === 'number') b.atts.push(r.asistencia);
+      if (typeof r.rankingSemestre === 'number' && b.rank === null) b.rank = r.rankingSemestre;
+    }
+    const gradedSemStats = [...semStatsMap.values()]
+      .filter((s) => s.grades.length > 0)
+      .map((s) => ({
+        num: s.num,
+        avgGrade: s.grades.reduce((a, b) => a + b, 0) / s.grades.length,
+        avgAtt: s.atts.length ? s.atts.reduce((a, b) => a + b, 0) / s.atts.length : null,
+        rank: s.rank,
+      }))
+      .sort((a, b) => a.num - b.num);
+
+    let currSemStat = gradedSemStats[gradedSemStats.length - 1] || null;
+    let prevSemStat = gradedSemStats.length >= 2 ? gradedSemStats[gradedSemStats.length - 2] : null;
+    if (state.filters.semester !== 'ALL') {
+      const idx = gradedSemStats.findIndex((s) => String(s.num) === String(state.filters.semester));
+      if (idx > 0) {
+        currSemStat = gradedSemStats[idx];
+        prevSemStat = gradedSemStats[idx - 1];
+      } else {
+        prevSemStat = null;
+      }
+    }
+
+    if (currSemStat && prevSemStat) {
+      renderKpiDeltaPill(el.kpiGradeDelta, currSemStat.avgGrade - prevSemStat.avgGrade, {
+        decimals: 2,
+        context: `vs. ${prevSemStat.num}° Sem`,
+      });
+      renderKpiDeltaPill(
+        el.kpiAttendanceDelta,
+        currSemStat.avgAtt !== null && prevSemStat.avgAtt !== null
+          ? currSemStat.avgAtt - prevSemStat.avgAtt
+          : null,
+        { decimals: 1, suffix: '%', context: `vs. ${prevSemStat.num}° Sem`, threshold: 0.2 }
+      );
+      renderKpiDeltaPill(
+        el.kpiRankingDelta,
+        currSemStat.rank !== null && prevSemStat.rank !== null
+          ? currSemStat.rank - prevSemStat.rank
+          : null,
+        { decimals: 0, suffix: ' puestos', context: `vs. ${prevSemStat.num}° Sem`, invert: true, threshold: 0 }
+      );
+    } else {
+      if (el.kpiGradeDelta) el.kpiGradeDelta.innerHTML = '';
+      if (el.kpiAttendanceDelta) el.kpiAttendanceDelta.innerHTML = '';
+      if (el.kpiRankingDelta) el.kpiRankingDelta.innerHTML = '';
+    }
 
     if (el.studentPerformanceBox) {
       renderBannerPerformanceBox(
@@ -4948,6 +5247,28 @@
         responsive: true,
         maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
+        onHover(event, elements) {
+          const canvas = event?.native?.target;
+          if (canvas) canvas.style.cursor = elements?.length ? 'pointer' : 'default';
+        },
+        onClick(_event, elements) {
+          if (!elements?.length) return;
+          const clickedSem = ordered[elements[0].index];
+          if (!clickedSem) return;
+          const semStr = String(clickedSem.num);
+          const nextSem = state.filters.semester === semStr ? 'ALL' : semStr;
+          state.filters.semester = nextSem;
+          state.filters.period = 'ALL';
+          if (el.filterSemester) el.filterSemester.value = nextSem;
+          if (el.filterPeriod) el.filterPeriod.value = 'ALL';
+          applyFiltersAndRender();
+          showToast(
+            nextSem === 'ALL'
+              ? 'Filtro de semestre restablecido (todos los semestres).'
+              : `Filtro cruzado aplicado: ${clickedSem.label}.`,
+            'info'
+          );
+        },
         plugins: {
           legend: {
             position: 'bottom',
@@ -5093,6 +5414,22 @@
         indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
+        onHover(event, elements) {
+          const canvas = event?.native?.target;
+          if (canvas) canvas.style.cursor = elements?.length ? 'pointer' : 'default';
+        },
+        onClick(_event, elements) {
+          if (!elements?.length) return;
+          const clickedRec = source[elements[0].index];
+          if (!clickedRec) return;
+          state.filters.search = clickedRec.materia;
+          if (el.filterSearch) el.filterSearch.value = clickedRec.materia;
+          applyFiltersAndRender();
+          if (state.studentTab !== 'todo') {
+            setStudentTab('calificaciones');
+          }
+          showToast(`Mostrando detalle de: ${clickedRec.materia}`, 'info');
+        },
         plugins: {
           legend: { display: false },
           tooltip: {
@@ -5220,6 +5557,28 @@
         responsive: true,
         maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
+        onHover(event, elements) {
+          const canvas = event?.native?.target;
+          if (canvas) canvas.style.cursor = elements?.length ? 'pointer' : 'default';
+        },
+        onClick(_event, elements) {
+          if (!elements?.length) return;
+          const clickedSem = ordered[elements[0].index];
+          if (!clickedSem) return;
+          const semStr = String(clickedSem.num);
+          const nextSem = state.filters.semester === semStr ? 'ALL' : semStr;
+          state.filters.semester = nextSem;
+          state.filters.period = 'ALL';
+          if (el.filterSemester) el.filterSemester.value = nextSem;
+          if (el.filterPeriod) el.filterPeriod.value = 'ALL';
+          applyFiltersAndRender();
+          showToast(
+            nextSem === 'ALL'
+              ? 'Filtro de semestre restablecido.'
+              : `Filtro cruzado aplicado: ${clickedSem.label}.`,
+            'info'
+          );
+        },
         plugins: {
           legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
           tooltip: {
